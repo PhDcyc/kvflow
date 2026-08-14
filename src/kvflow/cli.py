@@ -21,6 +21,7 @@ def run_workload(path: Path) -> list[dict[str, object]]:
                 sequence_id,
                 operation.get("tokens", []),
                 share_prefix_with=operation.get("share_prefix_with"),
+                auto_share_prefix=operation.get("auto_share_prefix", False),
             )
         elif action == "append":
             cache.append_tokens(sequence_id, operation.get("tokens", []))
@@ -49,6 +50,7 @@ def main() -> None:
         "logical_tokens",
         "stored_tokens",
         "sharing_saved_tokens",
+        "shared_blocks",
         "internal_fragmentation_tokens",
     )
     print("  ".join(columns))

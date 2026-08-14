@@ -41,6 +41,32 @@ class PagedKVCacheTests(unittest.TestCase):
         self.assertEqual(cache.stats().sequences, 0)
         self.assertEqual(cache.stats().free_blocks, 1)
 
+    def test_auto_prefix_chooses_longest_resident_match(self):
+        cache = PagedKVCache(total_blocks=8, block_size=2)
+        cache.add_sequence("short", [1, 2, 9])
+        cache.add_sequence("long", [1, 2, 3, 4, 8])
+        self.assertEqual(cache.find_prefix([1, 2, 3, 4, 7]), ("long", 4))
+        cache.add_sequence("new", [1, 2, 3, 4, 7], auto_share_prefix=True)
+        self.assertEqual(cache.stats().sharing_saved_tokens, 4)
+        self.assertEqual(cache.stats().shared_blocks, 2)
+
+    def test_auto_prefix_tie_break_is_deterministic(self):
+        cache = PagedKVCache(total_blocks=6, block_size=2)
+        cache.add_sequence("z", [1, 2])
+        cache.add_sequence("a", [1, 2])
+        self.assertEqual(cache.find_prefix([1, 2, 3]), ("a", 2))
+
+    def test_explicit_and_auto_prefix_are_mutually_exclusive(self):
+        cache = PagedKVCache(total_blocks=4, block_size=2)
+        cache.add_sequence("source", [1, 2])
+        with self.assertRaises(ValueError):
+            cache.add_sequence(
+                "new",
+                [1, 2],
+                share_prefix_with="source",
+                auto_share_prefix=True,
+            )
+
 
 if __name__ == "__main__":
     unittest.main()

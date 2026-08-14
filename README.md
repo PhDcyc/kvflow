@@ -1,5 +1,9 @@
 # KVFlow
 
+[![CI](https://github.com/PhDcyc/kvflow/actions/workflows/ci.yml/badge.svg)](https://github.com/PhDcyc/kvflow/actions/workflows/ci.yml)
+![Python](https://img.shields.io/badge/Python-3.10--3.13-3776AB?logo=python&logoColor=white)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 An educational **paged KV-cache simulator** for LLM serving. KVFlow models block allocation, prefix sharing, copy-on-write behavior, internal fragmentation and eviction without requiring a GPU.
 
 ## Why this is AI Infra
@@ -23,6 +27,7 @@ KVFlow makes those state transitions inspectable. It is a simulator, not a CUDA 
 
 - Fixed-size physical block allocator with deterministic reuse
 - Block-aligned prefix sharing between sequences
+- Automatic longest-resident-prefix lookup with deterministic tie-breaking
 - Reference counting and safe eviction
 - Incremental decode-token appends
 - Out-of-block admission failures
@@ -32,6 +37,7 @@ KVFlow makes those state transitions inspectable. It is a simulator, not a CUDA 
 ## Quick start
 
 ```bash
+python -m pip install -e .
 python -m kvflow.cli examples/workload.json
 ```
 
@@ -52,7 +58,7 @@ from kvflow import PagedKVCache
 
 cache = PagedKVCache(total_blocks=8, block_size=4)
 cache.add_sequence("chat-a", [1, 2, 3, 4, 5, 6])
-cache.add_sequence("chat-b", [1, 2, 3, 4, 9], share_prefix_with="chat-a")
+cache.add_sequence("chat-b", [1, 2, 3, 4, 9], auto_share_prefix=True)
 cache.append_tokens("chat-b", [10, 11])
 print(cache.stats())
 cache.remove_sequence("chat-a")
@@ -60,13 +66,15 @@ cache.remove_sequence("chat-a")
 
 Prefix sharing is deliberately block-aligned: a four-token common prefix shares one physical block when the block size is four. This mirrors the constraint that production paged-cache engines reason in physical cache blocks.
 
+`find_prefix(tokens)` exposes the lookup decision before admission. Automatic mode chooses the resident sequence with the longest complete-block match and uses sequence id as a stable tie-break, so workload replays remain deterministic.
+
 ## Tests
 
 ```bash
 python -m unittest discover -s tests -v
 ```
 
-The tests cover prefix sharing, reference-counted eviction, fragmentation, admission failure and block reuse.
+The tests cover explicit and automatic prefix sharing, reference-counted eviction, fragmentation, transactional admission failure and deterministic block reuse. CI runs the suite on Python 3.10–3.13.
 
 ## Scope
 

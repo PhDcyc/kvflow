@@ -37,6 +37,7 @@ class CacheStats:
     logical_tokens: int
     stored_tokens: int
     sharing_saved_tokens: int
+    shared_blocks: int
     internal_fragmentation_tokens: int
     block_utilization: float
 
@@ -80,11 +81,16 @@ class PagedKVCache:
         tokens: Iterable[int],
         *,
         share_prefix_with: str | None = None,
+        auto_share_prefix: bool = False,
     ) -> None:
         """Add a prompt, optionally sharing complete prefix blocks with a peer."""
         if sequence_id in self._sequences:
             raise ValueError(f"sequence already exists: {sequence_id}")
         prompt = list(tokens)
+        if share_prefix_with is not None and auto_share_prefix:
+            raise ValueError("choose explicit or automatic prefix sharing, not both")
+        if auto_share_prefix:
+            share_prefix_with, _ = self.find_prefix(prompt)
         shared_block_ids: list[int] = []
         shared_tokens = 0
 
@@ -112,6 +118,24 @@ class PagedKVCache:
             self.remove_sequence(sequence_id)
             raise
         self.validate()
+
+    def find_prefix(self, tokens: Iterable[int]) -> tuple[str | None, int]:
+        """Find the deterministic longest block-aligned prefix already resident."""
+        prompt = list(tokens)
+        best_source: str | None = None
+        best_tokens = 0
+        for sequence_id in sorted(self._sequences):
+            source = self._sequences[sequence_id]
+            common = 0
+            for left, right in zip(prompt, source.tokens):
+                if left != right:
+                    break
+                common += 1
+            shared_tokens = (common // self.block_size) * self.block_size
+            if shared_tokens > best_tokens:
+                best_source = sequence_id
+                best_tokens = shared_tokens
+        return best_source, best_tokens
 
     def append_tokens(self, sequence_id: str, tokens: Iterable[int]) -> None:
         """Append decoded tokens, allocating a new block when the tail is full."""
@@ -172,6 +196,7 @@ class PagedKVCache:
             logical_tokens=logical_tokens,
             stored_tokens=stored_tokens,
             sharing_saved_tokens=logical_tokens - stored_tokens,
+            shared_blocks=sum(block.ref_count > 1 for block in self._blocks.values()),
             internal_fragmentation_tokens=allocated_slots - stored_tokens,
             block_utilization=(stored_tokens / allocated_slots if allocated_slots else 1.0),
         )
