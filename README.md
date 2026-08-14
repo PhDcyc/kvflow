@@ -68,6 +68,18 @@ Prefix sharing is deliberately block-aligned: a four-token common prefix shares 
 
 `find_prefix(tokens)` exposes the lookup decision before admission. Automatic mode chooses the resident sequence with the longest complete-block match and uses sequence id as a stable tie-break, so workload replays remain deterministic.
 
+## GPU-backed cache sizing
+
+Turn model geometry and the detected GPU memory into a block-capacity bound:
+
+```bash
+python tools/size_gpu_cache.py \
+  --layers 32 --kv-heads 8 --head-dim 128 --block-tokens 16 \
+  --output results/rtx4090-capacity.json
+```
+
+The tool creates one real CUDA KV block, verifies its allocated byte count against the analytical formula and records the detected device memory. The reported capacity is an upper bound before weights, activations, runtime reserve and allocator metadata.
+
 ## Tests
 
 ```bash
