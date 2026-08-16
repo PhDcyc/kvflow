@@ -88,6 +88,8 @@ The checked-in [RTX 4090 capacity probe](results/rtx4090-capacity.json) used a 3
 
 The allocation measurement validates the per-block accounting. The total capacity remains a pre-runtime upper bound, not a claim that a serving engine can devote the entire budget to KV cache.
 
+A [geometry sweep](results/rtx4090-geometry-sweep.json) shows how capacity tracks KV-head count and depth on the same 24 GB device: Qwen2.5-0.5B (2 KV heads) fits ~925k tokens, Llama3-8B (8 KV heads) ~173k, and Llama3-70B (80 layers × 8 heads) ~69k before any weight or activation reserve. This is the raw paged-cache bound; a real deployment subtracts weights and runtime memory first.
+
 ## Tests
 
 ```bash

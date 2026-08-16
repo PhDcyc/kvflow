@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "evidence_level": "hardware_sized",
+  "gpu": "NVIDIA GeForce RTX 4090",
+  "total_gpu_memory_bytes": 25250627584,
+  "usable_fraction": 0.9,
+  "dtype": "float16",
+  "block_tokens": 16,
+  "geometries": [
+    {
+      "model": "Qwen2.5-0.5B",
+      "layers": 24,
+      "kv_heads": 2,
+      "head_dim": 128,
+      "bytes_per_token": 24576,
+      "bytes_per_block": 393216,
+      "total_blocks": 57794,
+      "token_capacity": 924704
+    },
+    {
+      "model": "Llama3-8B",
+      "layers": 32,
+      "kv_heads": 8,
+      "head_dim": 128,
+      "bytes_per_token": 131072,
+      "bytes_per_block": 2097152,
+      "total_blocks": 10836,
+      "token_capacity": 173376
+    },
+    {
+      "model": "Llama3-70B",
+      "layers": 80,
+      "kv_heads": 8,
+      "head_dim": 128,
+      "bytes_per_token": 327680,
+      "bytes_per_block": 5242880,
+      "total_blocks": 4334,
+      "token_capacity": 69344
+    }
+  ],
+  "scope": "Capacity bound before runtime, weights, activations and allocator metadata."
+}
