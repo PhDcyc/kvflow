@@ -80,6 +80,14 @@ python tools/size_gpu_cache.py \
 
 The tool creates one real CUDA KV block, verifies its allocated byte count against the analytical formula and records the detected device memory. The reported capacity is an upper bound before weights, activations, runtime reserve and allocator metadata.
 
+The checked-in [RTX 4090 capacity probe](results/rtx4090-capacity.json) used a 32-layer, 8-KV-head FP16 geometry with 16-token blocks:
+
+| Verified block size | Usable-memory fraction | Block capacity | Token capacity |
+|---:|---:|---:|---:|
+| 2,097,152 bytes | 90% of 25,250,627,584 bytes | 10,836 | 173,376 |
+
+The allocation measurement validates the per-block accounting. The total capacity remains a pre-runtime upper bound, not a claim that a serving engine can devote the entire budget to KV cache.
+
 ## Tests
 
 ```bash

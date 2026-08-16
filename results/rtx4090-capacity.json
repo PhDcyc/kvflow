@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "evidence_level": "hardware_sized",
+  "gpu": "NVIDIA GeForce RTX 4090",
+  "total_gpu_memory_bytes": 25250627584,
+  "usable_fraction": 0.9,
+  "dtype": "float16",
+  "model_geometry": {
+    "layers": 32,
+    "kv_heads": 8,
+    "head_dim": 128
+  },
+  "block_tokens": 16,
+  "bytes_per_token": 131072,
+  "bytes_per_block": 2097152,
+  "verified_allocation_bytes": 2097152,
+  "total_blocks": 10836,
+  "token_capacity": 173376,
+  "scope": "Capacity bound before runtime, weights, activations and allocator metadata."
+}
